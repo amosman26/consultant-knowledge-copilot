@@ -10,6 +10,9 @@ class IngestRequest(BaseModel):
 class AskRequest(BaseModel):
     question: str
     top_k: int = 6
+    provider: str = "extractive"
+    model: str | None = None
+    temperature: float = 0.2
 
 
 class Citation(BaseModel):
@@ -22,6 +25,7 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     confidence: float
+    generation_mode: str
     citations: list[Citation]
 
 

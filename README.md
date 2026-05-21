@@ -7,6 +7,7 @@ A production-style starter project for consulting teams to query internal conten
 - Ingestion for `.pptx`, `.pdf`, `.docx`, `.txt`, `.md`
 - Hybrid retrieval: BM25 + vector similarity
 - Answer generation with citations and confidence score
+- Optional LLM generation with OpenAI, Anthropic, or Gemini
 - Retrieval evaluation with a Streamlit dashboard
 
 ## Architecture
@@ -50,6 +51,25 @@ PYTHONPATH=. python scripts/ingest.py data/raw
 PYTHONPATH=. python scripts/ask.py "What are Almonzer's core backend skills?"
 ```
 
+Provider-based generation examples:
+
+```bash
+# Extractive mode (default, no API key needed)
+PYTHONPATH=. python scripts/ask.py "Summarize cloud experience"
+
+# OpenAI mode
+export OPENAI_API_KEY="..."
+PYTHONPATH=. python scripts/ask.py "Summarize cloud experience" --provider openai --model gpt-4o-mini
+
+# Anthropic mode
+export ANTHROPIC_API_KEY="..."
+PYTHONPATH=. python scripts/ask.py "Summarize cloud experience" --provider anthropic --model claude-3-5-haiku-latest
+
+# Gemini mode
+export GEMINI_API_KEY="..."
+PYTHONPATH=. python scripts/ask.py "Summarize cloud experience" --provider gemini --model gemini-1.5-flash
+```
+
 5. Run API server:
 
 ```bash
@@ -79,6 +99,18 @@ Track and report:
 - Analyst prep-time reduction (baseline vs copilot-assisted)
 - Retrieval recall@k on target document sets
 - Average answer confidence and human acceptance rate
+
+## Ask API payload with provider selection
+
+```json
+{
+	"question": "What cloud platforms are listed?",
+	"top_k": 6,
+	"provider": "openai",
+	"model": "gpt-4o-mini",
+	"temperature": 0.2
+}
+```
 
 ## Next upgrades
 

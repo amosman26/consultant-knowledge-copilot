@@ -9,7 +9,7 @@ from app.evaluation import run_eval
 from app.ingestion import build_chunks
 from app.index_store import HybridIndex
 from app.models import AskRequest, AskResponse, Citation, EvalRequest, IngestRequest
-from app.qa import build_answer
+from app.qa import build_answer, build_answer_with_mode
 
 app = FastAPI(title="Consultant Knowledge Copilot")
 
@@ -48,7 +48,13 @@ def ingest(req: IngestRequest) -> dict:
 def ask(req: AskRequest) -> AskResponse:
     idx = load_index_or_fail()
     hits = idx.search(question=req.question, top_k=req.top_k or DEFAULT_TOP_K)
-    answer, confidence = build_answer(req.question, hits)
+    answer, confidence, mode = build_answer_with_mode(
+        question=req.question,
+        hits=hits,
+        provider=req.provider,
+        model=req.model,
+        temperature=req.temperature,
+    )
 
     citations = [
         Citation(
@@ -60,7 +66,12 @@ def ask(req: AskRequest) -> AskResponse:
         for h in hits
     ]
 
-    return AskResponse(answer=answer, confidence=confidence, citations=citations)
+    return AskResponse(
+        answer=answer,
+        confidence=confidence,
+        generation_mode=mode,
+        citations=citations,
+    )
 
 
 @app.post("/evaluate")
