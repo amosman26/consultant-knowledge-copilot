@@ -1,0 +1,23 @@
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Build and tooling
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local data artifacts
+data/index/
+data/metrics/
+
+# OS/editor
+.DS_Store
+.vscode/

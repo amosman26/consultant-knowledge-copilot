@@ -1,0 +1,3 @@
+{"question":"What is Almonzer's current role?","expected_source_contains":"Resume"}
+{"question":"Which cloud platforms are listed in technical skills?","expected_source_contains":"Resume"}
+{"question":"What performance improvement was achieved at Ciro Technologies?","expected_source_contains":"Resume"}
