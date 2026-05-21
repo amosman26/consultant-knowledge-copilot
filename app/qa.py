@@ -29,6 +29,15 @@ _FRAMEWORK_HINTS = {
     "nuxt.js",
 }
 
+_CLOUD_HINTS = {
+    "aws": "AWS",
+    "amazon web services": "AWS",
+    "azure": "Microsoft Azure",
+    "microsoft azure": "Microsoft Azure",
+    "gcp": "GCP",
+    "google cloud": "GCP",
+}
+
 
 def _tokenize_csv_items(text: str) -> list[str]:
     parts = [p.strip() for p in re.split(r",|\||/", text) if p.strip()]
@@ -64,9 +73,24 @@ def _filter_items_for_question(question: str, items: list[str]) -> list[str]:
     normalized = []
     seen = set()
 
+    is_framework_q = "javascript framework" in q or "framework" in q
+    is_cloud_q = "cloud" in q or "platform" in q
+
+    if is_cloud_q:
+        cloud_seen = set()
+        cloud_items = []
+        for item in items:
+            low = item.lower()
+            for hint, canonical in _CLOUD_HINTS.items():
+                if hint in low and canonical.lower() not in cloud_seen:
+                    cloud_seen.add(canonical.lower())
+                    cloud_items.append(canonical)
+        if cloud_items:
+            return cloud_items
+
     for item in items:
         low = item.lower()
-        if "javascript framework" in q or "framework" in q:
+        if is_framework_q:
             if not any(h in low for h in _FRAMEWORK_HINTS):
                 continue
             if len(item) > 28:
