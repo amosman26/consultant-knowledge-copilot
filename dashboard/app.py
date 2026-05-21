@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from app.config import METRICS_DIR
+from app.kpi import kpi_summary, read_kpi_runs
 
 st.set_page_config(page_title="RAG Evaluation Dashboard", layout="wide")
 st.title("Consultant Knowledge Copilot - Evaluation Dashboard")
@@ -32,3 +33,21 @@ st.dataframe(rows, use_container_width=True)
 st.subheader("Failure Cases")
 fails = rows[rows["found_in_top_k"] == False]
 st.dataframe(fails, use_container_width=True)
+
+st.divider()
+st.header("Business KPI - Prep Time Reduction")
+
+kpi = kpi_summary()
+k1, k2, k3 = st.columns(3)
+k1.metric("Manual Avg Time", f"{kpi['manual_avg_sec']:.1f}s")
+k2.metric("Copilot Avg Time", f"{kpi['copilot_avg_sec']:.1f}s")
+k3.metric("Time Saved", f"{kpi['time_saved_pct']:.2%}")
+
+st.caption(f"Estimated time saved per task: {kpi['time_saved_sec']:.1f}s")
+
+kpi_rows = read_kpi_runs()
+if kpi_rows.empty:
+    st.info("No KPI runs yet. Use scripts/kpi.py add to log manual and copilot timings.")
+else:
+    st.subheader("KPI Run Log")
+    st.dataframe(kpi_rows, use_container_width=True)

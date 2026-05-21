@@ -8,7 +8,16 @@ from app.config import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, DEFAULT_TOP_K,
 from app.evaluation import run_eval
 from app.ingestion import build_chunks
 from app.index_store import HybridIndex
-from app.models import AskRequest, AskResponse, Citation, EvalRequest, IngestRequest
+from app.kpi import kpi_summary, record_kpi_run
+from app.models import (
+    AskRequest,
+    AskResponse,
+    Citation,
+    EvalRequest,
+    IngestRequest,
+    KpiRunRequest,
+    KpiSummaryResponse,
+)
 from app.qa import build_answer, build_answer_with_mode
 
 app = FastAPI(title="Consultant Knowledge Copilot")
@@ -84,3 +93,22 @@ def evaluate(req: EvalRequest) -> dict:
         top_k=req.top_k,
     )
     return summary
+
+
+@app.post("/kpi/run")
+def add_kpi_run(req: KpiRunRequest) -> dict:
+    try:
+        return record_kpi_run(
+            task_id=req.task_id,
+            mode=req.mode,
+            duration_sec=req.duration_sec,
+            notes=req.notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/kpi/summary", response_model=KpiSummaryResponse)
+def get_kpi_summary(task_id: str | None = None) -> KpiSummaryResponse:
+    summary = kpi_summary(task_id=task_id)
+    return KpiSummaryResponse(**summary)

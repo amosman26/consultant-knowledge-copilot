@@ -85,11 +85,26 @@ PYTHONPATH=. python scripts/evaluate.py data/eval_sample.jsonl
 streamlit run dashboard/app.py
 ```
 
+7. Record business KPI (manual vs copilot timing):
+
+```bash
+# Log one manual run
+PYTHONPATH=. python scripts/kpi.py add --task-id prep_brief --mode manual --duration-sec 520
+
+# Log one copilot-assisted run
+PYTHONPATH=. python scripts/kpi.py add --task-id prep_brief --mode copilot --duration-sec 240
+
+# View summary
+PYTHONPATH=. python scripts/kpi.py summary --task-id prep_brief
+```
+
 ## API endpoints
 
 - `POST /ingest`
 - `POST /ask`
 - `POST /evaluate`
+- `POST /kpi/run`
+- `GET /kpi/summary`
 - `GET /health`
 
 ## KPI framing for interviews
@@ -99,6 +114,10 @@ Track and report:
 - Analyst prep-time reduction (baseline vs copilot-assisted)
 - Retrieval recall@k on target document sets
 - Average answer confidence and human acceptance rate
+
+Tip: report KPI as a percent reduction using:
+
+time_saved_pct = (manual_avg_sec - copilot_avg_sec) / manual_avg_sec
 
 ## Ask API payload with provider selection
 

@@ -32,3 +32,18 @@ class AskResponse(BaseModel):
 class EvalRequest(BaseModel):
     eval_file: str
     top_k: int = 6
+
+
+class KpiRunRequest(BaseModel):
+    task_id: str
+    mode: str = "copilot"
+    duration_sec: float
+    notes: str = ""
+
+
+class KpiSummaryResponse(BaseModel):
+    samples: int
+    manual_avg_sec: float
+    copilot_avg_sec: float
+    time_saved_pct: float
+    time_saved_sec: float
