@@ -1,12 +1,102 @@
 from __future__ import annotations
 
 import math
+import re
 from textwrap import shorten
 
 from app.llm import generate_llm_answer
 
 
+_LIST_TRIGGER_WORDS = {
+    "what",
+    "which",
+    "list",
+    "listed",
+    "show",
+    "name",
+}
+
+_FRAMEWORK_HINTS = {
+    "react",
+    "react.js",
+    "next",
+    "next.js",
+    "vue",
+    "vue.js",
+    "angular",
+    "svelte",
+    "nuxt",
+    "nuxt.js",
+}
+
+
+def _tokenize_csv_items(text: str) -> list[str]:
+    parts = [p.strip() for p in re.split(r",|\||/", text) if p.strip()]
+    return parts
+
+
+def _normalize_item(item: str) -> str:
+    cleaned = re.sub(r"\s+", " ", item.strip())
+    return cleaned.rstrip(".")
+
+
+def _is_list_question(question: str) -> bool:
+    q = question.lower()
+    return any(word in q for word in _LIST_TRIGGER_WORDS)
+
+
+def _extract_candidate_items(hits: list[dict]) -> list[str]:
+    candidates: list[str] = []
+    for hit in hits[:3]:
+        text = hit["text"]
+        for key in ["Frontend:", "TECHNICAL SKILLS", "Technical Skills"]:
+            if key in text:
+                snippet = text[text.find(key) :]
+                candidates.extend(_tokenize_csv_items(snippet))
+                break
+        else:
+            candidates.extend(_tokenize_csv_items(text))
+    return [_normalize_item(c) for c in candidates if len(c) > 1]
+
+
+def _filter_items_for_question(question: str, items: list[str]) -> list[str]:
+    q = question.lower()
+    normalized = []
+    seen = set()
+
+    for item in items:
+        low = item.lower()
+        if "javascript framework" in q or "framework" in q:
+            if not any(h in low for h in _FRAMEWORK_HINTS):
+                continue
+            if len(item) > 28:
+                continue
+            if any(token in low for token in ["●", "|", "served", "users", "platform", "united", "costa"]):
+                continue
+            if not re.fullmatch(r"[a-zA-Z0-9.+\-\s]+", item):
+                continue
+        if low in seen:
+            continue
+        seen.add(low)
+        normalized.append(item)
+
+    return normalized
+
+
 def _extractive_answer(question: str, hits: list[dict]) -> str:
+    if _is_list_question(question):
+        candidates = _extract_candidate_items(hits)
+        filtered = _filter_items_for_question(question, candidates)
+        top_items = filtered[:10]
+        if top_items:
+            return (
+                f"Question: {question}\n\n"
+                "Evidence-based list:\n"
+                + "\n".join([f"- {item}" for item in top_items])
+                + "\n\n"
+                "Grounded in retrieved sources; verify using citations below."
+            )
+
     snippets = [shorten(hit["text"], width=260, placeholder="...") for hit in hits[:3]]
     return (
         f"Question: {question}\n\n"
