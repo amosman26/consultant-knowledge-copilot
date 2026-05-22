@@ -130,9 +130,3 @@ time_saved_pct = (manual_avg_sec - copilot_avg_sec) / manual_avg_sec
 	"temperature": 0.2
 }
 ```
-
-## Next upgrades
-
-- Add LLM provider abstraction for Claude/GPT/Gemini generation
-- Add reranker and metadata filtering
-- Add user feedback loop for continuous retrieval tuning
